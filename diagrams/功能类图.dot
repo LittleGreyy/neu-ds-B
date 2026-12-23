@@ -1,0 +1,115 @@
+// 二进制堆课程设计 —— 功能类图（按功能模块 / 分层划分）
+// 生成: dot -Tpng -Gdpi=110 功能类图.dot -o 功能类图.png
+digraph FunctionClassDiagram {
+    graph [rankdir=TB, compound=true, nodesep=0.45, ranksep=0.55, pad=0.35, bgcolor="white",
+           fontname="Noto Sans CJK SC", fontsize=20,
+           label="二进制堆（二项堆）课程设计 · 功能类图（按功能分层）", labelloc=t];
+    node  [shape=plaintext, fontname="Noto Sans CJK SC", fontsize=11];
+    edge  [fontname="Noto Sans CJK SC", fontsize=10, color="#44546A", fontcolor="#1F3864",
+           arrowsize=0.75];
+
+    // ==================== 应用层 ====================
+    subgraph cluster_app {
+        label="应用层（TaskScheduler.h）";
+        fontsize=13; fontcolor="#843C0C";
+        style="rounded,dashed"; color="#C55A11"; bgcolor="#FDF3EC"; margin=16;
+
+        Task [label=<
+          <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#7030A0">
+            <TR><TD BGCOLOR="#E4DFEC" ALIGN="CENTER"><B>Task</B>  <FONT POINT-SIZE="9">「任务实体」</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT" BALIGN="LEFT">· id 编号 / name 名称<BR ALIGN="LEFT"/>· priority 优先级（越大越先）<BR ALIGN="LEFT"/>· arrive 到达时刻 / duration 用时</TD></TR>
+          </TABLE>
+        >];
+
+        TaskCompare [label=<
+          <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#7030A0">
+            <TR><TD BGCOLOR="#E4DFEC" ALIGN="CENTER"><B>TaskCompare</B>  <FONT POINT-SIZE="9">「比较器」</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT" BALIGN="LEFT">· operator()(a, b)：判断谁更优先<BR ALIGN="LEFT"/>· 优先级大的优先<BR ALIGN="LEFT"/>· 优先级相同：到达早的优先<BR ALIGN="LEFT"/>· 再相同：编号小的优先</TD></TR>
+          </TABLE>
+        >];
+
+        TaskScheduler [label=<
+          <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#C55A11">
+            <TR><TD BGCOLOR="#FBE5D6" ALIGN="CENTER"><B>TaskScheduler</B>  <FONT POINT-SIZE="9">「任务调度器」</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT" BALIGN="LEFT">· 任务入队：addTask() / addTasks()<BR ALIGN="LEFT"/>· 队列合并：mergeFrom()<BR ALIGN="LEFT"/>· 查看队首：peek()<BR ALIGN="LEFT"/>· 调度执行：runNext() / runAll()<BR ALIGN="LEFT"/>· 状态查询：empty() / waiting() / time() / finished()<BR ALIGN="LEFT"/>· 打印等待队列：printWaiting()</TD></TR>
+          </TABLE>
+        >];
+
+        Task -> TaskCompare -> TaskScheduler [style=invis];
+        { rank=same; Task; TaskCompare; TaskScheduler; }
+    }
+
+    // ==================== 适配层 ====================
+    subgraph cluster_adapter {
+        label="适配层（PriorityQueue.h）";
+        fontsize=13; fontcolor="#375623";
+        style="rounded,dashed"; color="#548235"; bgcolor="#F1F8EC"; margin=16;
+
+        PriorityQueue [label=<
+          <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#548235">
+            <TR><TD BGCOLOR="#E2EFDA" ALIGN="CENTER"><B>PriorityQueue&lt;T, Compare&gt;</B>  <FONT POINT-SIZE="9">「优先队列」</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT" BALIGN="LEFT">· 接口仿照 STL priority_queue<BR ALIGN="LEFT"/>· 入队 push() / 出队 pop() / 队首 top()<BR ALIGN="LEFT"/>· 判空 empty() / 大小 size()<BR ALIGN="LEFT"/>· 合并 merge() / 清空 clear() / 打印 print()</TD></TR>
+          </TABLE>
+        >];
+    }
+
+    // ==================== 抽象数据类型层 ====================
+    subgraph cluster_adt {
+        label="抽象数据类型层（BinomialHeap.h）";
+        fontsize=13; fontcolor="#1F3864";
+        style="rounded,dashed"; color="#2F5597"; bgcolor="#EEF4FB"; margin=16;
+
+        BinomialHeap [label=<
+          <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#2F5597">
+            <TR><TD BGCOLOR="#DEEAF6" ALIGN="CENTER"><B>BinomialHeap&lt;T, Compare&gt;</B>  <FONT POINT-SIZE="9">「二进制堆 ADT」</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT" BALIGN="LEFT">· 构造 / 析构 / 拷贝 / 移动：BinomialHeap()、operator=()、~BinomialHeap()<BR ALIGN="LEFT"/>· 容量：empty() / size()<BR ALIGN="LEFT"/>· 取堆顶：top() → findMinRoot()<BR ALIGN="LEFT"/>· 插入：push() → addTree()（像二进制加法一样进位）<BR ALIGN="LEFT"/>· 删除最小：pop() → 摘掉最小根，孩子重新放回森林<BR ALIGN="LEFT"/>· 合并：merge() → 两个森林逐度数链接<BR ALIGN="LEFT"/>· 清空 / 交换：clear() / swap()<BR ALIGN="LEFT"/>· 辅助：print() 打印森林、validate() 检验堆性质<BR ALIGN="LEFT"/>· 内部：linkTrees() / cloneTree() / destroyTree() / checkTree()</TD></TR>
+          </TABLE>
+        >];
+
+        NodeCls [label=<
+          <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#2F5597">
+            <TR><TD BGCOLOR="#BDD7EE" ALIGN="CENTER"><B>BinomialHeap::Node</B>  <FONT POINT-SIZE="9">「二项树结点」</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT" BALIGN="LEFT">· key 关键字 / degree 度数<BR ALIGN="LEFT"/>· parent 父亲指针<BR ALIGN="LEFT"/>· children 孩子指针表（度数 0,1,…,degree-1）</TD></TR>
+          </TABLE>
+        >];
+    }
+
+    // ==================== 测试与驱动层 ====================
+    subgraph cluster_test {
+        label="测试与驱动层（tests/test_binomial_heap.cpp、src/main.cpp）";
+        fontsize=13; fontcolor="#3B3B3B";
+        style="rounded,dashed"; color="#7F7F7F"; bgcolor="#F5F5F5"; margin=16;
+
+        MainDriver [label=<
+          <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#7F7F7F">
+            <TR><TD BGCOLOR="#EDEDED" ALIGN="CENTER"><B>main / 演示模块</B>  <FONT POINT-SIZE="9">「主程序」</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT" BALIGN="LEFT">· interactive() 交互菜单（插入/取出/查看/打印/合并/清空）<BR ALIGN="LEFT"/>· demoBasic() 基本操作演示<BR ALIGN="LEFT"/>· demoMerge() 合并演示<BR ALIGN="LEFT"/>· demoGeneric() 字符串堆演示<BR ALIGN="LEFT"/>· demoApplication() 任务调度演示<BR ALIGN="LEFT"/><FONT COLOR="#595959">（调用应用层、适配层、抽象数据类型层的接口）</FONT></TD></TR>
+          </TABLE>
+        >];
+
+        HeapTester [label=<
+          <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#7F7F7F">
+            <TR><TD BGCOLOR="#EDEDED" ALIGN="CENTER"><B>HeapTester</B>  <FONT POINT-SIZE="9">「单元测试」</FONT></TD></TR>
+            <TR><TD ALIGN="LEFT" BALIGN="LEFT">· runAll() 依次执行 5 组关键测试<BR ALIGN="LEFT"/>· testAddTree() 插入：addTree / linkTrees 进位<BR ALIGN="LEFT"/>· testPop() 取堆顶与删除最小<BR ALIGN="LEFT"/>· testMerge() 合并<BR ALIGN="LEFT"/>· testPriorityQueue() 优先队列<BR ALIGN="LEFT"/>· testTaskScheduler() 任务调度器</TD></TR>
+          </TABLE>
+        >];
+
+        MainDriver -> HeapTester [style=invis];
+        { rank=same; MainDriver; HeapTester; }
+    }
+
+    // ==================== 模块之间的调用关系 ====================
+    TaskCompare -> Task [style=dashed, arrowhead=vee, constraint=false, label=" 「比较」 "];
+
+    TaskScheduler -> PriorityQueue [lhead=cluster_adapter, color="#C55A11",
+                                   label="  push / pop / top / merge / print  "];
+    PriorityQueue -> BinomialHeap [lhead=cluster_adt, color="#548235",
+                                   label="  push / pop / top / merge / print  "];
+    BinomialHeap -> NodeCls [color="#2F5597", arrowhead=vee, label="  m_trees（0..*）  "];
+
+    // 测试层：用不可见边把它放到最下面一层，再用可见虚线表示“被测试”
+    BinomialHeap -> HeapTester [style=invis];
+    HeapTester -> BinomialHeap [style=dashed, arrowhead=vee, color="#7F7F7F", fontcolor="#595959",
+                                constraint=false, lhead=cluster_adt, ltail=cluster_test,
+                                label="  测试（validate / push / pop / merge …）  "];
+}

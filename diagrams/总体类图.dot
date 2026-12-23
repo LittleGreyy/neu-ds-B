@@ -1,0 +1,95 @@
+// 二进制堆课程设计 —— 总体类图
+// 生成: dot -Tpng -Gdpi=150 总体类图.dot -o 总体类图.png
+digraph OverallClassDiagram {
+    graph [rankdir=TB, nodesep=0.55, ranksep=0.55, pad=0.35, bgcolor="white",
+           fontname="Noto Sans CJK SC", fontsize=20,
+           label="二进制堆（二项堆）课程设计 · 总体类图", labelloc=t];
+    node  [shape=plaintext, fontname="Noto Sans CJK SC", fontsize=11];
+    edge  [fontname="Noto Sans CJK SC", fontsize=10, color="#44546A", fontcolor="#1F3864",
+           arrowsize=0.75];
+
+    // ---------------- 应用层 ----------------
+    TaskScheduler [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#C55A11">
+        <TR><TD BGCOLOR="#FBE5D6" ALIGN="CENTER"><B>TaskScheduler</B><BR/><FONT POINT-SIZE="9">（应用层 · 任务调度器）</FONT></TD></TR>
+        <TR><TD ALIGN="LEFT" BALIGN="LEFT">- m_queue : PriorityQueue&lt;Task, TaskCompare&gt;<BR ALIGN="LEFT"/>- m_time : int<BR ALIGN="LEFT"/>- m_finished : int</TD></TR>
+        <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ addTask(const Task&amp; t) : void<BR ALIGN="LEFT"/>+ addTasks(const std::vector&lt;Task&amp;&gt;&amp; tasks) : void<BR ALIGN="LEFT"/>+ mergeFrom(TaskScheduler&amp; other) : void<BR ALIGN="LEFT"/>+ peek() : const Task&amp;<BR ALIGN="LEFT"/>+ empty() : bool<BR ALIGN="LEFT"/>+ waiting() : std::size_t<BR ALIGN="LEFT"/>+ time() : int<BR ALIGN="LEFT"/>+ finished() : int<BR ALIGN="LEFT"/>+ runNext() : Task<BR ALIGN="LEFT"/>+ runAll(std::ostream&amp; os) : void<BR ALIGN="LEFT"/>+ printWaiting(std::ostream&amp; os) : void</TD></TR>
+      </TABLE>
+    >];
+
+    Task [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#7030A0">
+        <TR><TD BGCOLOR="#E4DFEC" ALIGN="CENTER"><B>Task</B><BR/><FONT POINT-SIZE="9">«struct» 任务</FONT></TD></TR>
+        <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ id : int<BR ALIGN="LEFT"/>+ name : std::string<BR ALIGN="LEFT"/>+ priority : int<BR ALIGN="LEFT"/>+ arrive : int<BR ALIGN="LEFT"/>+ duration : int</TD></TR>
+      </TABLE>
+    >];
+
+    TaskCompare [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#7030A0">
+        <TR><TD BGCOLOR="#E4DFEC" ALIGN="CENTER"><B>TaskCompare</B><BR/><FONT POINT-SIZE="9">«functor» 任务比较器</FONT></TD></TR>
+        <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ operator()(const Task&amp; a,<BR ALIGN="LEFT"/>    const Task&amp; b) const : bool</TD></TR>
+      </TABLE>
+    >];
+
+    // ---------------- 适配层 ----------------
+    PriorityQueue [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#548235">
+        <TR><TD BGCOLOR="#E2EFDA" ALIGN="CENTER"><B>PriorityQueue&lt;T, Compare&gt;</B><BR/><FONT POINT-SIZE="9">（适配层 · 优先队列）</FONT></TD></TR>
+        <TR><TD ALIGN="LEFT" BALIGN="LEFT">- m_heap : BinomialHeap&lt;T, Compare&gt;</TD></TR>
+        <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ empty() : bool<BR ALIGN="LEFT"/>+ size() : std::size_t<BR ALIGN="LEFT"/>+ top() : const T&amp;<BR ALIGN="LEFT"/>+ push(const T&amp; value) : void<BR ALIGN="LEFT"/>+ pop() : void<BR ALIGN="LEFT"/>+ merge(PriorityQueue&amp; other) : void<BR ALIGN="LEFT"/>+ clear() : void<BR ALIGN="LEFT"/>+ print(std::ostream&amp; os) : void</TD></TR>
+      </TABLE>
+    >];
+
+    // ---------------- 抽象数据类型层 ----------------
+    BinomialHeap [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#2F5597">
+        <TR><TD BGCOLOR="#DEEAF6" ALIGN="CENTER"><B>BinomialHeap&lt;T, Compare&gt;</B><BR/><FONT POINT-SIZE="9">（ADT · 二进制堆/二项堆，默认 Compare = std::less&lt;T&gt;）</FONT></TD></TR>
+        <TR><TD ALIGN="LEFT" BALIGN="LEFT">- m_trees : std::vector&lt;Node*&gt;  <FONT COLOR="#595959">// 下标 = 度数，空位为 nullptr</FONT><BR ALIGN="LEFT"/>- m_size : std::size_t<BR ALIGN="LEFT"/>- m_cmp : Compare</TD></TR>
+        <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ BinomialHeap()<BR ALIGN="LEFT"/>+ BinomialHeap(const Compare&amp; cmp)<BR ALIGN="LEFT"/>+ BinomialHeap(const BinomialHeap&amp; other)<BR ALIGN="LEFT"/>+ BinomialHeap(BinomialHeap&amp;&amp; other)<BR ALIGN="LEFT"/>+ operator=(BinomialHeap other) : BinomialHeap&amp;<BR ALIGN="LEFT"/>+ ~BinomialHeap()<BR ALIGN="LEFT"/>+ empty() : bool<BR ALIGN="LEFT"/>+ size() : std::size_t<BR ALIGN="LEFT"/>+ top() : const T&amp;<BR ALIGN="LEFT"/>+ push(const T&amp; value) : void<BR ALIGN="LEFT"/>+ pop() : T<BR ALIGN="LEFT"/>+ merge(BinomialHeap&amp; other) : void<BR ALIGN="LEFT"/>+ clear() : void<BR ALIGN="LEFT"/>+ swap(BinomialHeap&amp; other) : void<BR ALIGN="LEFT"/>+ print(std::ostream&amp; os) : void<BR ALIGN="LEFT"/>+ validate() : bool</TD></TR>
+        <TR><TD ALIGN="LEFT" BALIGN="LEFT">- linkTrees(Node* a, Node* b) : Node*<BR ALIGN="LEFT"/>- addTree(Node* tree) : void<BR ALIGN="LEFT"/>- findMinRoot() : const Node*<BR ALIGN="LEFT"/>- cloneTree(const Node* t) : Node*  <FONT COLOR="#595959">«static»</FONT><BR ALIGN="LEFT"/>- destroyTree(Node* t) : void  <FONT COLOR="#595959">«static»</FONT><BR ALIGN="LEFT"/>- printTree(const Node* t, std::ostream&amp; os) : void  <FONT COLOR="#595959">«static»</FONT><BR ALIGN="LEFT"/>- checkTree(const Node* t, std::size_t&amp; count) : bool</TD></TR>
+      </TABLE>
+    >];
+
+    NodeCls [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#2F5597">
+        <TR><TD BGCOLOR="#BDD7EE" ALIGN="CENTER"><B>BinomialHeap::Node</B><BR/><FONT POINT-SIZE="9">（嵌套结构体 · 二项树结点）</FONT></TD></TR>
+        <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ key : T<BR ALIGN="LEFT"/>+ degree : int<BR ALIGN="LEFT"/>+ parent : Node*<BR ALIGN="LEFT"/>+ children : std::vector&lt;Node*&gt;</TD></TR>
+        <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ Node(const T&amp; k)</TD></TR>
+      </TABLE>
+    >];
+
+    // ---------------- 测试层 ----------------
+    HeapTester [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#7F7F7F">
+        <TR><TD BGCOLOR="#EDEDED" ALIGN="CENTER"><B>HeapTester</B><BR/><FONT POINT-SIZE="9">（测试类 · tests/test_binomial_heap.cpp）</FONT></TD></TR>
+        <TR><TD ALIGN="LEFT" BALIGN="LEFT">- m_checks : int</TD></TR>
+        <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ runAll() : void<BR ALIGN="LEFT"/>- check(bool ok, const char* expr, int line) : void<BR ALIGN="LEFT"/>- testAddTree() : void<BR ALIGN="LEFT"/>- testPop() : void<BR ALIGN="LEFT"/>- testMerge() : void<BR ALIGN="LEFT"/>- testPriorityQueue() : void<BR ALIGN="LEFT"/>- testTaskScheduler() : void</TD></TR>
+      </TABLE>
+    >];
+
+    // ---------------- 关系 ----------------
+
+    // 组合：整体 ◆—— 部分
+    TaskScheduler -> PriorityQueue [dir=both, arrowtail=diamond, arrowhead=none,
+                                   color="#C55A11", label="  m_queue  "];
+    PriorityQueue -> BinomialHeap [dir=both, arrowtail=diamond, arrowhead=none,
+                                   color="#548235", label="  m_heap  "];
+    BinomialHeap -> NodeCls [dir=both, arrowtail=diamond, arrowhead=none,
+                          color="#2F5597", label="  m_trees  （0..* 个结点）  "];
+
+    // 依赖：- - - ->
+    TaskScheduler -> Task [style=dashed, arrowhead=vee, label=" «使用» ", constraint=false];
+    TaskScheduler -> TaskCompare [style=dashed, arrowhead=vee, label=" «模板实参» ", constraint=false];
+    PriorityQueue -> TaskCompare [style=dashed, arrowhead=vee, label=" «Compare» ", constraint=false];
+    TaskCompare -> Task [style=dashed, arrowhead=vee, label=" «比较» ", constraint=false];
+
+    HeapTester -> BinomialHeap [style=dashed, arrowhead=vee, color="#7F7F7F", fontcolor="#595959",
+                                label=" «测试» ", constraint=false];
+    HeapTester -> PriorityQueue [style=dashed, arrowhead=vee, color="#7F7F7F", constraint=false];
+    HeapTester -> TaskScheduler [style=dashed, arrowhead=vee, color="#7F7F7F", constraint=false];
+
+    { rank=same; TaskScheduler; Task; TaskCompare; }
+    { rank=same; PriorityQueue; HeapTester; }
+    { rank=same; BinomialHeap; }
+    { rank=same; NodeCls; }
+}
